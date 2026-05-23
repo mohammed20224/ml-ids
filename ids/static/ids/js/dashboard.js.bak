@@ -1,0 +1,158 @@
+const trafficTable = document.getElementById("traffic-table");
+const alertList = document.getElementById("alert-list");
+const totalPackets = document.getElementById("total-packets");
+const attackCount = document.getElementById("attack-count");
+const alertCount = document.getElementById("alert-count");
+const alertBadge = document.getElementById("alert-badge");
+const statusBadge = document.getElementById("status-badge");
+const threatIndicator = document.getElementById("threat-indicator");
+const threatLabel = document.getElementById("threat-label");
+const toggleDemo = document.getElementById("toggle-demo");
+
+let chartInstance = null;
+
+async function fetchJson(url) {
+    const response = await fetch(url);
+    return response.json();
+}
+
+function updateTraffic(rows) {
+    trafficTable.innerHTML = "";
+    rows.slice(0, 15).forEach((row) => {
+        const tr = document.createElement("tr");
+        const rowClass = row.is_attack ? "table-danger" : "table-success";
+        tr.className = rowClass;
+        tr.innerHTML = `
+            <td><small>${row.timestamp?.slice(11, 19) || "--"}</small></td>
+            <td><code>${row.src_ip}</code></td>
+            <td><code>${row.dst_ip}</code></td>
+            <td>${row.protocol}</td>
+            <td>${row.src_port}→${row.dst_port}</td>
+            <td>
+                ${row.is_attack ?
+                    `<span class="badge bg-danger">${row.label}</span>` :
+                    `<span class="badge bg-success">Normal</span>`
+                }
+            </td>
+            <td>${(row.confidence * 100).toFixed(0)}%</td>
+            <td><span class="badge bg-${row.severity === "Critical" ? "danger" : row.severity === "High" ? "warning" : "info"}">${row.severity}</span></td>
+        `;
+        trafficTable.appendChild(tr);
+    });
+}
+
+function updateAlerts(alerts) {
+    alertList.innerHTML = "";
+    if (alerts.length === 0) {
+        const li = document.createElement("li");
+        li.className = "list-group-item text-success";
+        li.innerHTML = "✓ No Active Alerts";
+        alertList.appendChild(li);
+        return;
+    }
+    alerts.forEach((alert) => {
+        const li = document.createElement("li");
+        li.className = `list-group-item ${alert.level === "RED" ? "text-danger" : "text-warning"}`;
+        li.innerHTML = `
+            <small>${alert.timestamp?.slice(11, 19) || "--"}</small><br>
+            ${alert.message}
+            <br><small class="text-muted">${(alert.confidence * 100).toFixed(0)}% confidence</small>
+        `;
+        alertList.appendChild(li);
+    });
+}
+
+function updateThreat(stats) {
+    let label = "Normal";
+    let className = "threat-indicator";
+
+    if (stats.critical_count > 0) {
+        label = "🚨 ATTACK";
+        className += " danger";
+    } else if (stats.attacks > 0) {
+        label = "⚠️ Suspicious";
+        className += " warning";
+    } else {
+        label = "✓ Normal";
+    }
+
+    threatIndicator.className = className;
+    threatLabel.textContent = label;
+}
+
+function updateUI(stats) {
+    totalPackets.textContent = stats.total;
+    attackCount.textContent = stats.attacks;
+    alertCount.textContent = stats.alert_count;
+    alertBadge.textContent = `${stats.critical_count} Critical`;
+    statusBadge.textContent = stats.demo_running ? "▶ Demo" : stats.replay_running ? "▶ Replay" : "Idle";
+    statusBadge.className = stats.demo_running || stats.replay_running ? "badge rounded-pill text-bg-info" : "badge rounded-pill text-bg-secondary";
+    toggleDemo.textContent = stats.demo_running ? "⏹ Stop Demo" : "▶ Start Demo";
+    updateThreat(stats);
+}
+
+async function refresh() {
+    const [traffic, alerts, stats] = await Promise.all([
+        fetchJson("/api/traffic/"),
+        fetchJson("/api/alerts/"),
+        fetchJson("/api/stats/"),
+    ]);
+
+    updateTraffic(traffic.traffic || []);
+    updateAlerts(alerts.alerts || []);
+    updateUI(stats);
+}
+
+async function toggleDemoMode() {
+    await fetch("/api/toggle-demo/");
+    setTimeout(refresh, 100);
+}
+
+async function simulate(attackType) {
+    await fetch(`/api/simulate/?type=${attackType}`);
+    setTimeout(refresh, 200);
+}
+
+function initCharts() {
+    const ctx = document.getElementById("trendChart");
+    if (ctx) {
+        if (chartInstance) {
+            chartInstance.destroy();
+        }
+        chartInstance = new Chart(ctx, {
+            type: "line",
+            data: {
+                labels: [],
+                datasets: [
+                    {
+                        label: "Attacks",
+                        data: [],
+                        borderColor: "#f87171",
+                        backgroundColor: "rgba(248, 113, 113, 0.1)",
+                        tension: 0.35,
+                        fill: true,
+                    },
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        labels: { color: "#e5e7eb", font: { size: 11 } }
+                    }
+                },
+                scales: {
+                    x: { ticks: { color: "#9ca3af", font: { size: 10 } } },
+                    y: { ticks: { color: "#9ca3af", font: { size: 10 } } }
+                }
+            }
+        });
+    }
+}
+
+toggleDemo.addEventListener("click", toggleDemoMode);
+
+initCharts();
+setInterval(refresh, 2000);
+refresh();

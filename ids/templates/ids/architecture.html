@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>System Architecture - ML IDS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/ids/css/style.css">
+</head>
+<body class="bg-grid">
+    <nav class="navbar navbar-dark bg-dark border-bottom border-secondary sticky-top">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">🏗️ System Architecture</span>
+            <div class="d-flex gap-2 align-items-center">
+                <a href="/" class="btn btn-sm btn-outline-light">← Dashboard</a>
+                <span class="badge rounded-pill text-bg-dark">{{ request.user.username }}</span>
+                <a href="/profile/" class="btn btn-sm btn-outline-light">Profile</a>
+                <a href="/logout/" class="btn btn-sm btn-outline-danger">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container-fluid py-4">
+        <div class="row g-3">
+            <!-- Architecture Diagram -->
+            <div class="col-lg-8">
+                <div class="card glass">
+                    <div class="card-body">
+                        <h5 class="mb-4">ML-IDS System Architecture</h5>
+                        <div class="architecture-diagram">
+                            <div class="arch-layer arch-input">
+                                <div class="arch-box">🌐 Network Traffic Capture</div>
+                                <p class="small text-muted text-center mt-2">Live packets / CSV Replay</p>
+                            </div>
+                            <div class="arch-arrow">↓</div>
+
+                            <div class="arch-layer arch-process">
+                                <div class="arch-box">⚙️ Feature Extraction</div>
+                                <p class="small text-muted text-center mt-2">IP, Port, Length, Protocol, Rate</p>
+                            </div>
+                            <div class="arch-arrow">↓</div>
+
+                            <div class="arch-layer arch-ml">
+                                <div class="arch-box">🤖 ML Detection Engine</div>
+                                <p class="small text-muted text-center mt-2">RF / SVM / MLP Classifier</p>
+                            </div>
+                            <div class="arch-arrow">↓</div>
+
+                            <div class="arch-layer arch-alert">
+                                <div class="arch-box">🚨 Alert Generator</div>
+                                <p class="small text-muted text-center mt-2">Threat Level: Green / Yellow / Red</p>
+                            </div>
+                            <div class="arch-arrow">↓</div>
+
+                            <div class="arch-layer arch-output">
+                                <div class="arch-box">📊 Dashboard & Reporting</div>
+                                <p class="small text-muted text-center mt-2">Real-time Visualization</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Components Info -->
+            <div class="col-lg-4">
+                <div class="card glass mb-3">
+                    <div class="card-body">
+                        <h6 class="mb-3">📡 Traffic Capture</h6>
+                        <p class="small">
+                            Captures network packets using Scapy library or replays CSV datasets
+                            (CICIDS2017, NSL-KDD) for demonstration purposes.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card glass mb-3">
+                    <div class="card-body">
+                        <h6 class="mb-3">🔄 Preprocessing</h6>
+                        <p class="small">
+                            Extracts key features from packets: source/destination IP, ports,
+                            protocol type, packet length, and traffic rate.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card glass mb-3">
+                    <div class="card-body">
+                        <h6 class="mb-3">🤖 ML Models</h6>
+                        <p class="small">
+                            <strong>Random Forest:</strong> Ensemble learning, best for balanced data.<br>
+                            <strong>SVM:</strong> Kernel-based, good generalization.<br>
+                            <strong>MLP:</strong> Neural network, complex patterns.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card glass mb-3">
+                    <div class="card-body">
+                        <h6 class="mb-3">🎯 Classes Detected</h6>
+                        <ul class="small mb-0">
+                            <li><span class="badge bg-success">Normal</span> - Benign traffic</li>
+                            <li><span class="badge bg-warning text-dark">DDoS, PortScan</span></li>
+                            <li><span class="badge bg-danger">BruteForce, Malware</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Technical Details -->
+        <div class="row g-3 mt-2">
+            <div class="col-12">
+                <div class="card glass">
+                    <div class="card-body">
+                        <h5 class="mb-3">📚 Technical Stack</h5>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <strong>Backend</strong>
+                                <ul class="small">
+                                    <li>Django 5.0</li>
+                                    <li>SQLite Database</li>
+                                    <li>Python 3.10+</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>ML Framework</strong>
+                                <ul class="small">
+                                    <li>Scikit-learn</li>
+                                    <li>Joblib (Model serialization)</li>
+                                    <li>NumPy / Pandas</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Frontend</strong>
+                                <ul class="small">
+                                    <li>Bootstrap 5</li>
+                                    <li>Chart.js</li>
+                                    <li>JavaScript/AJAX</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Packet Capture</strong>
+                                <ul class="small">
+                                    <li>Scapy</li>
+                                    <li>CSV Dataset Support</li>
+                                    <li>Real-time Simulation</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        .architecture-diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .arch-layer { width: 100%; }
+        .arch-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-align: center;
+            color: white;
+        }
+        .arch-input .arch-box { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .arch-process .arch-box { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .arch-ml .arch-box { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .arch-alert .arch-box { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: #111; }
+        .arch-output .arch-box { background: linear-gradient(135deg, #30cfd0 0%, #330867 100%); }
+        .arch-arrow { font-size: 20px; color: #5eead4; }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
